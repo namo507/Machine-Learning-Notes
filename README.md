@@ -1,30 +1,32 @@
-# Machine Learning Notes
+# Machine learning notes from estimation to attention
 
-This is a repository containing my machine learning notes, where I summarize various topics in data science, machine learning, and related fields, particularly natural language processing. The notes are meant to be a simplified exposition that I can use to review key concepts, and none of the content is originally mine. I have listed the references that I used at the end of the [PDF file](ds.pdf).
+**[Read the 26-page PDF](ml_notes.pdf)** · [Browse the chapter sources](tex/) · [Original notes by dhk628](https://github.com/dhk628/Machine-Learning-Notes)
 
-# Contents
+How much of a language model needs to change when it learns a new task? This fork of dhk628’s study notes offers a short route from the mechanics of attention to the parameter counts behind low-rank adaptation. The notes synthesize existing work. The bibliography at the end of the PDF points to the original sources.
 
-For convenience, I have copied the Table of Contents below:
-1. Statistics
-    1. Basics
-    2. Convergence of Random Variables
-    3. Parameter Estimation
-    4. Hypothesis Testing
-    5. Bayesian Inference
-2. Linear Regression
-3. Natural Language Processing
-    1. RNN
-    2. LSTM
-    3. Seq2seq
-    4. Seq2seq with Attention
-4. Transformers
-    1. Ingredients
-    2. Original Architecture
-    3. Modern Architecture
-    4. Other Techniques
-    5. Complexity
-5. Fine-Tuning Techniques
-    1. Low-Rank Adaptation (LoRA)
-    2. QLoRA
-    3. IA3
-6. Fourier Transform
+## Follow one weight matrix
+
+```mermaid
+flowchart TD
+    A["Sequence of tokens"] --> B["Context from attention"]
+    B --> C["Transformer projections"]
+    C --> D["Freeze the base weights"]
+    D --> E["Train a low-rank update"]
+```
+
+Start with the encoder and decoder in [Natural language processing](tex/nlp.tex). Attention lets the decoder draw on different source positions at each step. Next, follow the query, key and value projections in [Transformers](tex/transformers.tex). Each projection has a weight matrix. The [fine-tuning chapter](tex/finetuning.tex) asks what happens when we keep that matrix fixed and train two smaller factors.
+
+For a concrete scale check, take one **1,024 × 1,024** projection. Updating every weight means training 1,048,576 parameters. A rank-8 LoRA update uses a 1,024 × 8 matrix and an 8 × 1,024 matrix, or **16,384 trainable parameters**. That is 1/64 of the original count for this projection. The frozen matrix still occupies memory, which motivates the chapter’s discussion of QLoRA and quantization.
+
+## Other ways into the notes
+
+| Question | Chapter |
+| --- | --- |
+| How do estimators behave as a sample grows? | [Statistics](tex/stat.tex) covers convergence, estimation, tests and Bayesian inference. |
+| Why does least squares have a geometric interpretation? | [Linear regression](tex/linreg.tex) connects residuals to projection onto the column space of a design matrix. |
+| Where does attention become expensive? | [Transformers](tex/transformers.tex) works through sequence length, grouped queries and sparse attention. |
+| How can a signal be represented by its frequencies? | [Fourier transform](tex/fourier.tex) introduces the continuous and discrete settings. |
+
+## Reading the source
+
+[The main LaTeX file](ml_notes.tex) sets the chapter order, imports [shared notation](sty/main_macros.tex) and loads [figures](img/). The bibliography source under `bib/` is excluded by [the ignore rules](.gitignore). Use the compiled PDF for the complete reference list. Rebuilding the citations requires that separate bibliography.
